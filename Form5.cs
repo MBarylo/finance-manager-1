@@ -17,7 +17,7 @@ namespace МенОсобФін_КП_Барило
     public partial class Form5 : Form
     {
         private Form1 _parentForm;
-        public Form5(Form1 parentForm, decimal currentBalance, decimal currentEnd, decimal currentGoalAmount, string currentGoal, DateTime currentGoalDeadline)
+        public Form5(Form1 parentForm, decimal currentBalance, decimal currentEnd, decimal currentGoalAmount, string currentGoal, DateTime currentGoalDeadline, string currentCategory)
         {
             InitializeComponent();
 
@@ -27,11 +27,13 @@ namespace МенОсобФін_КП_Барило
             this.goal = currentGoal;
             this.goalAmount = currentGoalAmount;
             this._goalDeadline = currentGoalDeadline;
-            
+            this.categor = currentCategory;
+
 
             End();
             Goal();
             Meta();
+            Category();
             UpdateDaysRemaining();
             UpdateProgressBar();
         }
@@ -125,66 +127,80 @@ namespace МенОсобФін_КП_Барило
             }
         }
 
-        //статистика - в розробці
         private void btnStatistics_Click(object sender, EventArgs e)
         {
             if (this.end > 0)
             {
                 using (Form3 form3 = new Form3())
                 {
-
                     DialogResult res = form3.ShowDialog();
                     decimal currentBalance = _parentForm.GetBalance();
-                    if (res == DialogResult.OK && form3.SavedAmount < _parentForm.GetBalance())
-                    {
-                        decimal amountToSave = form3.SavedAmount;
-                        this.goalAmount += amountToSave;
 
+                    if (res == DialogResult.OK && form3.SavedAmount < currentBalance)
+                    {
+                        // Скільки ще потрібно до мети
+                        decimal remaining = this.end - this.goalAmount;
+
+                        // Відкладаємо не більше ніж потрібно
+                        decimal amountToSave = form3.SavedAmount;
+                        if (amountToSave > remaining)
+                            amountToSave = remaining;
+
+                        this.goalAmount += amountToSave;
                         _parentForm.UpdateBalance(currentBalance - amountToSave);
                         _parentForm.UpdateGoalAmount(this.goalAmount);
 
                         if (this.goalAmount >= this.end)
                         {
-                            MessageBox.Show("Мета досягнута! Оновіть план");
-
-
-                            this._currentBalance = _parentForm.GetBalance();
-
-
+                            decimal balanceAfterSave = _parentForm.GetBalance();
                             decimal remainder = this.goalAmount - this.end;
+                            _parentForm.UpdateBalance(balanceAfterSave + remainder);
 
+                            _parentForm.UpdateGoal("", 0, DateTime.MinValue, "");
+                            _parentForm.UpdateGoalAmount(0);
 
-                            _parentForm.UpdateBalance(currentBalance + remainder);
                             this.goalAmount = 0;
                             this.end = 0;
                             this.goal = "";
+                            this._goalDeadline = DateTime.MinValue;
+                            this.categor = "";
+
+                            Meta();
+                            End();
+                            Goal();
+                            UpdateDaysRemaining();
+                            UpdateProgressBar();
+                            Category();
+
+                            MessageBox.Show(
+                                "Мета досягнута! Оновіть план",
+                                "Вітаємо!",
+                                MessageBoxButtons.OK,
+                                MessageBoxIcon.Information
+                            );
+                        }
+                        else
+                        {
+                            Meta();
+                            UpdateProgressBar();
+
+                            MessageBox.Show(
+                                "Ви успішно відклали гроші на вашу мету",
+                                "Успіх",
+                                MessageBoxButtons.OK,
+                                MessageBoxIcon.Information
+                            );
                         }
 
-                        //_parentForm.SaveDataToJson();
-                        
-
                         Balance();
-                        Meta();
-                        UpdateProgressBar();
-                        MessageBox.Show(
-                   "Ви успішно відклали гроші на вашу мету",
-                   "Успіх",
-                   MessageBoxButtons.OK,
-                   MessageBoxIcon.Information
-               );
-
                     }
                     else
                     {
-                        UpdateProgressBar();
                         MessageBox.Show("Неможливо відкласти, немає грошей на балансі");
+                        UpdateProgressBar();
                         Meta();
                         Balance();
-                        //_parentForm.SaveDataToJson();
                     }
-
-
-
                 }
             }
             else

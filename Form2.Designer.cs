@@ -273,7 +273,7 @@
             this.Controls.Add(this.label1);
             this.Margin = new System.Windows.Forms.Padding(2);
             this.Name = "Form2";
-            this.Text = "Додавання операції";
+            this.Text = "Меню операції";
             this.ResumeLayout(false);
             this.PerformLayout();
 

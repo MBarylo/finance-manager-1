@@ -12,9 +12,10 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement.TextBox;
-using static МенОсобФін_КП_Барило.Report;
-using static МенОсобФін_КП_Барило.Search;
-using static МенОсобФін_КП_Барило.Search.TransactionFilter;
+using МенОсобФін_КП_Барило.Core;
+using TransactionFilter = МенОсобФін_КП_Барило.Core.Search.TransactionFilter;
+using FilterCriteria = МенОсобФін_КП_Барило.Core.Search.TransactionFilter.FilterCriteria;
+using FileService = МенОсобФін_КП_Барило.Core.Report.FileService;
 
 namespace МенОсобФін_КП_Барило
 {
@@ -92,7 +93,7 @@ namespace МенОсобФін_КП_Барило
                     categoryFilter.Enabled = true; 
                     categoryFilter.Items.Add("Всі");
                     categoryFilter.Items.Add("Продукти");
-                    categoryFilter.Items.Add("Побут. хімія");
+                    categoryFilter.Items.Add("Побутова хімія");
                     categoryFilter.Items.Add("Техніка");
                     categoryFilter.Items.Add("Подарунок");
                     categoryFilter.Items.Add("Меблі");
@@ -294,7 +295,7 @@ namespace МенОсобФін_КП_Барило
         //відкриття форми файлу
         private void btnPlan_Click(object sender, EventArgs e) 
         {
-            using (Form5 form5 = new Form5(this, manager.Balance, plan.End, plan.Invested, plan.Goal, plan.GoalDeadline))
+            using (Form5 form5 = new Form5(this, manager.Balance, plan.End, plan.Invested, plan.Goal, plan.GoalDeadline, plan.Category))
             {
                 form5.ShowDialog();
 
@@ -533,7 +534,7 @@ namespace МенОсобФін_КП_Барило
 
 
             dateEndFilter.Value = DateTime.Today;
-
+            descFilter.Text = "";
 
             typeFilter.SelectedIndex = 0;
             ApplyFilters();

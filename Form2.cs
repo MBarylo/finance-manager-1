@@ -10,6 +10,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using static МенОсобФін_КП_Барило.Form1;
+using МенОсобФін_КП_Барило.Core;
 
 namespace МенОсобФін_КП_Барило
 {
